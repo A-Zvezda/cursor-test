@@ -1,5 +1,6 @@
 package com.example.kafkavalidator.validator;
 
+import com.example.kafkavalidator.config.ValidationProperties;
 import com.example.kafkavalidator.model.MessageRecord;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
@@ -9,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,7 +24,7 @@ class RecordValidatorTest {
     @BeforeEach
     void setUp() {
         meterRegistry = new SimpleMeterRegistry();
-        recordValidator = new RecordValidator(new ObjectMapper(), meterRegistry);
+        recordValidator = new RecordValidator(new ObjectMapper(), meterRegistry, defaultValidationProperties());
     }
 
     @Nested
@@ -169,6 +172,12 @@ class RecordValidatorTest {
             assertThat(result.missingFields()).containsExactlyInAnyOrder("id", "type", "timestamp");
             assertThat(getValidationErrorCount()).isEqualTo(1);
         }
+    }
+
+    private ValidationProperties defaultValidationProperties() {
+        ValidationProperties properties = new ValidationProperties();
+        properties.setRequiredFields(List.of("id", "type", "timestamp"));
+        return properties;
     }
 
     private MessageRecord createValidRecord() {

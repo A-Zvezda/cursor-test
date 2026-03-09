@@ -1,5 +1,6 @@
 package com.example.kafkavalidator.validator;
 
+import com.example.kafkavalidator.config.ValidationProperties;
 import com.example.kafkavalidator.model.MessageRecord;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,17 +21,20 @@ import java.util.List;
 public class RecordValidator {
 
     private static final Logger log = LoggerFactory.getLogger(RecordValidator.class);
-    private static final List<String> REQUIRED_FIELDS = List.of("id", "type", "timestamp");
 
     private final ObjectMapper objectMapper;
     private final Counter validationErrorCounter;
+    private final List<String> requiredFields;
 
-    public RecordValidator(ObjectMapper objectMapper, MeterRegistry meterRegistry) {
+    public RecordValidator(ObjectMapper objectMapper,
+                           MeterRegistry meterRegistry,
+                           ValidationProperties validationProperties) {
         this.objectMapper = objectMapper;
         this.validationErrorCounter = Counter.builder("kafka.validation.errors")
                 .description("Number of Kafka messages with missing required fields")
                 .tag("type", "missing_field")
                 .register(meterRegistry);
+        this.requiredFields = List.copyOf(validationProperties.getRequiredFields());
     }
 
     /**
@@ -84,16 +88,16 @@ public class RecordValidator {
         List<String> missing = new ArrayList<>();
 
         if (record == null) {
-            return REQUIRED_FIELDS;
+            return new ArrayList<>(requiredFields);
         }
 
-        if (record.getId() == null || record.getId().isBlank()) {
+        if (requiredFields.contains("id") && (record.getId() == null || record.getId().isBlank())) {
             missing.add("id");
         }
-        if (record.getType() == null || record.getType().isBlank()) {
+        if (requiredFields.contains("type") && (record.getType() == null || record.getType().isBlank())) {
             missing.add("type");
         }
-        if (record.getTimestamp() == null) {
+        if (requiredFields.contains("timestamp") && record.getTimestamp() == null) {
             missing.add("timestamp");
         }
 
