@@ -123,7 +123,7 @@ class RecordValidatorTest {
                     {"id":"123","type":"event","timestamp":1234567890}
                     """;
 
-            ValidationResult result = recordValidator.validateRaw(json);
+            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isTrue();
             assertThat(result.record()).isNotNull();
@@ -141,7 +141,7 @@ class RecordValidatorTest {
                     {"id":"123","type":"event"}
                     """;
 
-            ValidationResult result = recordValidator.validateRaw(json);
+            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.missingFields()).containsExactly("timestamp");
@@ -153,7 +153,7 @@ class RecordValidatorTest {
         void malformedJson_returnsInvalidResultAndIncrementsMetric() {
             String json = "not valid json {";
 
-            ValidationResult result = recordValidator.validateRaw(json);
+            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.record()).isNull();
@@ -166,7 +166,7 @@ class RecordValidatorTest {
         void emptyJsonObject_returnsInvalidResult() {
             String json = "{}";
 
-            ValidationResult result = recordValidator.validateRaw(json);
+            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.missingFields()).containsExactlyInAnyOrder("id", "type", "timestamp");
