@@ -2,6 +2,7 @@ package com.example.kafkavalidator.validator;
 
 import com.example.kafkavalidator.config.ValidationProperties;
 import com.example.kafkavalidator.model.MessageRecord;
+import com.example.kafkavalidator.validator.RecordValidator.ValidationResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -123,7 +124,7 @@ class RecordValidatorTest {
                     {"id":"123","type":"event","timestamp":1234567890}
                     """;
 
-            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
+            ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isTrue();
             assertThat(result.record()).isNotNull();
@@ -141,7 +142,7 @@ class RecordValidatorTest {
                     {"id":"123","type":"event"}
                     """;
 
-            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
+            ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.missingFields()).containsExactly("timestamp");
@@ -153,7 +154,7 @@ class RecordValidatorTest {
         void malformedJson_returnsInvalidResultAndIncrementsMetric() {
             String json = "not valid json {";
 
-            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
+            ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.record()).isNull();
@@ -166,7 +167,7 @@ class RecordValidatorTest {
         void emptyJsonObject_returnsInvalidResult() {
             String json = "{}";
 
-            RecordValidator.ValidationResult result = recordValidator.validateRaw(json);
+            ValidationResult result = recordValidator.validateRaw(json);
 
             assertThat(result.valid()).isFalse();
             assertThat(result.missingFields()).containsExactlyInAnyOrder("id", "type", "timestamp");
